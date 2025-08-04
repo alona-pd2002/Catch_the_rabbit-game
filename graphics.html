@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catch the Rabbit! 🐰🥕</title>
+  <style>
+    body {
+      font-family: 'Courier New', monospace;
+      background-color: #fdf6e3;
+      color: #333;
+      text-align: center;
+      padding: 30px;
+    }
+    h1 {
+      font-size: 2em;
+      color: #ff5722;
+    }
+    .game-area {
+      font-size: 2em;
+      margin-top: 20px;
+    }
+    .plant {
+      display: inline-block;
+      width: 80px;
+      margin: 10px;
+    }
+    .plant .top {
+      color: green;
+    }
+    .plant .middle {
+      color: orange;
+    }
+    .plant .bottom {
+      border-top: 3px solid #888;
+    }
+    .rabbit {
+      font-size: 1.5em;
+      color: brown;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 1em;
+      background-color: #ffa726;
+      border: none;
+      cursor: pointer;
+    }
+    .rules {
+      text-align: left;
+      max-width: 600px;
+      margin: 20px auto;
+      background: #fff3e0;
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px solid #ffc107;
+    }
+  </style>
+</head>
+<body>
+  <h1>Catch the Rabbit! 🐰🥕</h1>
+  <div class="rules">
+    <h3>🎮 Game Rules:</h3>
+    <ul>
+      <li>The rabbit hides behind one of the carrot plants.</li>
+      <li>Memorize where it is before it hides again.</li>
+      <li>Click the correct carrot to catch the rabbit.</li>
+      <li>You get +1 score for every successful catch.</li>
+      <li>Game has 10 rounds. Try for a high score!</li>
+    </ul>
+  </div>
+  <div class="game-area" id="gameArea"></div>
+  <button onclick="startGame()">Start Game</button>
+  <h3 id="status"></h3>
+  <script>
+    let rabbitPos = -1;
+    let round = 0;
+    let score = 0;
+
+    function getPlant(i, showRabbit = false) {
+      let rabbit = (i === rabbitPos && showRabbit) ? '<div class="rabbit">🐰</div>' : '';
+      return `<div class="plant" onclick="guess(${i})">
+                <div class="top">| |</div>
+                <div class="top">\| |/</div>
+                ${rabbit}<div class="middle">🥕</div>
+                <div class="bottom">------</div>
+              </div>`;
+    }
+
+    function showPlants(showRabbit = false) {
+      const area = document.getElementById("gameArea");
+      area.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        area.innerHTML += getPlant(i, showRabbit);
+      }
+    }
+
+    function startGame() {
+      round = 0;
+      score = 0;
+      document.getElementById("status").textContent = '';
+      nextRound();
+    }
+
+    function nextRound() {
+      if (round >= 10) {
+        document.getElementById("status").textContent = `Game Over! 🎯 Your score: ${score}/10`;
+        return;
+      }
+      rabbitPos = Math.floor(Math.random() * 3);
+      showPlants(true);
+      setTimeout(() => {
+        showPlants(false);
+      }, 1000);
+      round++;
+    }
+
+    function guess(choice) {
+      if (choice === rabbitPos) {
+        score++;
+        document.getElementById("status").textContent = `✅ Nice! Rabbit caught.`;
+      } else {
+        document.getElementById("status").textContent = `❌ Oops! It was at position ${rabbitPos}.`;
+      }
+      setTimeout(nextRound, 1000);
+    }
+  </script>
+</body>
+</html>
